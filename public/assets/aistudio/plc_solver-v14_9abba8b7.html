@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق حل وظائف PLC - معاينة وتصدير A4</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Arial', 'Tahoma', sans-serif;
+            background-color: #eef2f6;
+            margin: 0;
+            padding: 12px;
+            color: #0f172a;
+        }
+
+        .app-container {
+            max-width: 800px;
+            margin: 10px auto;
+        }
+
+        .top-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #1e3a8a;
+            color: #fff;
+            padding: 14px 18px;
+            border-radius: 12px 12px 0 0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .top-nav h1 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .btn-back {
+            background: rgba(255,255,255,0.18);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .screen-card {
+            background: #fff;
+            padding: 22px;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            display: none;
+        }
+        .screen-card.active {
+            display: block;
+        }
+
+        .home-welcome {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+        .home-welcome p {
+            color: #475569;
+            font-size: 14px;
+            margin: 5px 0 0 0;
+        }
+        .menu-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+        .menu-card-btn {
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 24px 18px;
+            text-align: center;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .menu-card-btn.new-file {
+            border-color: #93c5fd;
+            background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+        }
+        .menu-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: bold;
+        }
+        .icon-plus { background: #2563eb; color: #fff; }
+        .icon-examples { background: #059669; color: #fff; }
+        .menu-title { font-size: 17px; font-weight: bold; color: #1e293b; }
+        .menu-desc { font-size: 13px; color: #64748b; line-height: 1.5; }
+
+        .examples-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .example-item {
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 14px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #f8fafc;
+            cursor: pointer;
+        }
+        .ex-info h3 { margin: 0 0 6px 0; font-size: 15px; color: #0f172a; }
+        .ex-eq {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 14px;
+            color: #047857;
+            direction: ltr;
+            display: inline-block;
+            background: #fff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+        }
+        .ex-badge {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .inputs-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .input-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #1e293b;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 11px 13px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        .input-group input.eq-input {
+            direction: ltr;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 17px;
+            color: #047857;
+            background-color: #f8fafc;
+        }
+        .actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .action-btn {
+            padding: 13px 20px;
+            font-size: 15px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            color: #fff;
+            flex: 1;
+            min-width: 170px;
+        }
+        .btn-pdf { background-color: #dc2626; }
+        .btn-pdf:disabled { background-color: #94a3b8; cursor: wait; }
+        .btn-preview { background-color: #1d4ed8; }
+
+        /* شريط أزرار الإدخال السريع فوق الكيبورد */
+        .quick-keypad-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #1e293b;
+            padding: 8px 6px;
+            display: none;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            z-index: 9999;
+            box-shadow: 0 -3px 12px rgba(0,0,0,0.3);
+            direction: ltr;
+        }
+        .quick-keypad-bar.visible { display: flex; }
+        .kp-btn {
+            background: #334155;
+            color: #fff;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            padding: 8px 11px;
+            font-family: 'Courier New', monospace;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            min-width: 44px;
+            text-align: center;
+            user-select: none;
+        }
+        .kp-btn.plus { color: #4ade80; }
+        .kp-btn.minus { color: #f87171; }
+        .kp-btn.del { background: #991b1b; color: #fff; border-color: #7f1d1d; }
+        .kp-btn.done { background: #059669; color: #fff; border-color: #047857; font-family: 'Tahoma', sans-serif; font-size: 13px; }
+
+        /* عارض PDF بوضع ملء الشاشة (Full-Screen PDF Viewer) */
+        #reportWrapper {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #404448;
+            z-index: 5000;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 58px 8px 30px 8px;
+        }
+        .preview-toolbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background: #1e293b;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 14px;
+            z-index: 5001;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .preview-toolbar .tb-btns {
+            display: flex;
+            gap: 8px;
+        }
+        .preview-toolbar button {
+            border: none;
+            padding: 7px 13px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+            color: #fff;
+        }
+        .tb-pdf { background: #dc2626; }
+        .tb-close { background: #475569; }
+
+        .preview-viewport {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #scaleContainer {
+            width: 794px; /* عرض A4 بالبكسل (210mm @ 96dpi) */
+            transform-origin: top center;
+        }
+
+        /* صفحة A4 بأبعاد بكسل دقيقة وموحدة 794px × 1122px (نسبة A4 تماماً 1 : 1.414) */
+        #outputContainer {
+            width: 794px;
+            margin: 0 auto;
+        }
+        .page {
+            width: 794px;
+            height: 1122px;
+            margin: 0 auto 16px auto;
+            background: #fff;
+            padding: 48px 54px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .cover-page {
+            justify-content: space-between;
+            text-align: center;
+            padding: 75px 65px;
+        }
+        .uni-header {
+            text-align: right;
+            font-size: 19px;
+            font-weight: bold;
+            line-height: 1.85;
+            color: #1e3a8a;
+        }
+        .main-title {
+            font-size: 30px;
+            font-weight: bold;
+            color: #dc2626;
+            margin: 18px 0;
+        }
+        .eq-box {
+            font-family: 'Courier New', monospace;
+            font-size: 25px;
+            font-weight: bold;
+            color: #16a34a;
+            direction: ltr;
+            margin: 14px 0;
+        }
+        .student-info {
+            font-size: 20px;
+            font-weight: bold;
+            line-height: 2;
+        }
+        .student-info .st-name { color: #1d4ed8; }
+        .date-box {
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 22px;
+        }
+
+        .page-heading {
+            text-align: center;
+            font-size: 21px;
+            font-weight: bold;
+            margin-bottom: 14px;
+            text-decoration: underline;
+            flex-shrink: 0;
+        }
+        .diagram-wrapper {
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            direction: ltr;
+        }
+        .table-wrapper {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            width: 100%;
+        }
+        table.io-table {
+            width: 100%;
+            border-collapse: collapse;
+            direction: ltr;
+            font-size: 14.5px;
+        }
+        table.io-table th, table.io-table td {
+            border: 1.5px solid #000;
+            padding: 6px 8px;
+            text-align: center;
+        }
+        table.io-table th {
+            background-color: #f1f5f9;
+            font-weight: bold;
+        }
+        .total-row td {
+            font-weight: bold;
+            background-color: #f8fafc;
+        }
+
+        .step7-container {
+            direction: ltr;
+            font-family: 'Courier New', Courier, monospace;
+            text-align: left;
+            width: 100%;
+            flex-grow: 1;
+        }
+        .ob-header {
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            color: #000;
+        }
+        .network-block {
+            margin-bottom: 12px;
+            width: 100%;
+        }
+        .net-title {
+            font-size: 12.5px;
+            font-weight: bold;
+            margin-bottom: 2px;
+            color: #000;
+        }
+        svg.ladder-svg {
+            display: block;
+        }
+
+        .page-footer-num {
+            text-align: center;
+            font-size: 13px;
+            font-weight: bold;
+            color: #000;
+            margin-top: auto;
+            padding-top: 6px;
+            flex-shrink: 0;
+        }
+
+        .page-break {
+            page-break-after: always;
+            break-after: page;
+        }
+
+        /* وضع التصدير لـ PDF بدون هوامش أو ظلال خارجية */
+        .exporting-pdf #reportWrapper {
+            position: static !important;
+            padding: 0 !important;
+            background: #fff !important;
+        }
+        .exporting-pdf .preview-toolbar {
+            display: none !important;
+        }
+        .exporting-pdf #scaleContainer {
+            transform: none !important;
+            height: auto !important;
+            width: 794px !important;
+        }
+        .exporting-pdf .page {
+            margin: 0 !important;
+            box-shadow: none !important;
+            width: 794px !important;
+            height: 1122px !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container" id="mainAppContainer">
+    <div class="top-nav">
+        <h1 id="screenTitle">⚙️ مولد حلول وظائف PLC</h1>
+        <button type="button" class="btn-back" id="backBtn" onclick="goHome()">➔ رجوع للقائمة الأساسية</button>
+    </div>
+
+    <div class="screen-card active" id="homeScreen">
+        <div class="home-welcome">
+            <h3>مرحباً بك في مولد حلول وظائف الـ PLC الهوائية</h3>
+            <p>اختر إنشاء ملف جديد لإدخال معادلتك، أو تصفح الأمثلة الجاهزة</p>
+        </div>
+
+        <div class="menu-cards">
+            <div class="menu-card-btn new-file" onclick="openNewFile()">
+                <div class="menu-icon icon-plus">+</div>
+                <div class="menu-title">إضافة ملف جديد</div>
+                <div class="menu-desc">إدخال معادلة حركية جديدة وتوليد المخطط الهوائي والجدول وبرنامج Ladder وحفظه كـ PDF</div>
+            </div>
+
+            <div class="menu-card-btn" onclick="openExamples()">
+                <div class="menu-icon icon-examples">📚</div>
+                <div class="menu-title">قائمة الأمثلة</div>
+                <div class="menu-desc">استعراض أمثلة محلولة وجاهزة للمعاينة أو التصدير المباشر كـ PDF</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="screen-card" id="examplesScreen">
+        <p style="margin-top:0; color:#475569; font-size:14px;">اختر أي مثال لفتحه وتوليد حله أو طباعته كـ PDF:</p>
+        <div class="examples-list">
+            <div class="example-item" onclick="loadExample('+C1 -C1 +C3 -C3 +C4 -C4 +C2 -C2')">
+                <div class="ex-info">
+                    <h3>مثال 1: معادلة الوظيفة الأساسية (4 أسطوانات)</h3>
+                    <div class="ex-eq">+C1 -C1 +C3 -C3 +C4 -C4 +C2 -C2</div>
+                </div>
+                <span class="ex-badge">R2, R3, R4</span>
+            </div>
+
+            <div class="example-item" onclick="loadExample('-C1 +C2 -C2 +C1')">
+                <div class="ex-info">
+                    <h3>مثال 2: أسطوانة أولى متقدمة في الوضع الطبيعي (-C1)</h3>
+                    <div class="ex-eq">-C1 +C2 -C2 +C1</div>
+                </div>
+                <span class="ex-badge">1S2</span>
+            </div>
+
+            <div class="example-item" onclick="loadExample('+C1 +C2 -C1 -C2')">
+                <div class="ex-info">
+                    <h3>مثال 3: دورة أسطوانتين بدون تشابه في الأسطر</h3>
+                    <div class="ex-eq">+C1 +C2 -C1 -C2</div>
+                </div>
+                <span class="ex-badge">بدون ماركرات</span>
+            </div>
+
+            <div class="example-item" onclick="loadExample('-C1 +C1 -C2 +C2')">
+                <div class="ex-info">
+                    <h3>مثال 4: أسطوانتان متقدمتان في الوضع الطبيعي (-C1, -C2)</h3>
+                    <div class="ex-eq">-C1 +C1 -C2 +C2</div>
+                </div>
+                <span class="ex-badge">1S2, 2S2</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="screen-card" id="editorScreen">
+        <div class="inputs-grid">
+            <div class="input-group">
+                <label>المعادلة الحركية (اضغط هنا لإظهار أزرار +C1..+C4 و -C1..-C4):</label>
+                <input type="text" id="eqInput" class="eq-input" placeholder="+C1 -C1 +C2 -C2" autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label>الجامعة / الكلية / القسم:</label>
+                <input type="text" id="uniInput" value="جامعة دمشق - الكلية التطبيقية / قسم الميكاترونيكس">
+            </div>
+            <div class="input-group">
+                <label>إعداد الطالب:</label>
+                <input type="text" id="studentInput" value="حسان الحنش">
+            </div>
+            <div class="input-group">
+                <label>بإشراف الدكتور:</label>
+                <input type="text" id="docInput" value="م. باسل راشد">
+            </div>
+            <div class="input-group">
+                <label>التاريخ:</label>
+                <input type="text" id="dateInput" value="2026/11/25">
+            </div>
+        </div>
+        <div class="actions">
+            <button type="button" class="action-btn btn-pdf" id="downloadPdfBtn" onclick="generateAndDownloadPDF()">🖨️ طباعة / حفظ الملف كـ PDF</button>
+            <button type="button" class="action-btn btn-preview" onclick="openPreviewModal()">👁️ معاينة الصفحات كاملة (A4)</button>
+        </div>
+    </div>
+</div>
+
+<div class="quick-keypad-bar" id="quickKeypad">
+    <button type="button" class="kp-btn plus" onmousedown="insertToken(event, '+C1')">+C1</button>
+    <button type="button" class="kp-btn plus" onmousedown="insertToken(event, '+C2')">+C2</button>
+    <button type="button" class="kp-btn plus" onmousedown="insertToken(event, '+C3')">+C3</button>
+    <button type="button" class="kp-btn plus" onmousedown="insertToken(event, '+C4')">+C4</button>
+    <button type="button" class="kp-btn minus" onmousedown="insertToken(event, '-C1')">-C1</button>
+    <button type="button" class="kp-btn minus" onmousedown="insertToken(event, '-C2')">-C2</button>
+    <button type="button" class="kp-btn minus" onmousedown="insertToken(event, '-C3')">-C3</button>
+    <button type="button" class="kp-btn minus" onmousedown="insertToken(event, '-C4')">-C4</button>
+    <button type="button" class="kp-btn del" onmousedown="deleteLastToken(event)">⌫ حذف</button>
+    <button type="button" class="kp-btn done" onmousedown="closeKeypad(event)">تم ✓</button>
+</div>
+
+<!-- عارض ملف PDF الكامل بملء الشاشة -->
+<div id="reportWrapper">
+    <div class="preview-toolbar">
+        <span>📄 معاينة ملف PDF (A4)</span>
+        <div class="tb-btns">
+            <button type="button" class="tb-pdf" onclick="generateAndDownloadPDF()">⬇ حفظ PDF</button>
+            <button type="button" class="tb-close" onclick="closePreviewModal()">✕ رجوع</button>
+        </div>
+    </div>
+    <div class="preview-viewport" id="previewViewport">
+        <div id="scaleContainer">
+            <div id="outputContainer"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+const homeScreen = document.getElementById('homeScreen');
+const examplesScreen = document.getElementById('examplesScreen');
+const editorScreen = document.getElementById('editorScreen');
+const backBtn = document.getElementById('backBtn');
+const screenTitle = document.getElementById('screenTitle');
+const reportWrapper = document.getElementById('reportWrapper');
+const previewViewport = document.getElementById('previewViewport');
+const scaleContainer = document.getElementById('scaleContainer');
+const outputContainer = document.getElementById('outputContainer');
+const eqInputEl = document.getElementById('eqInput');
+const keypadEl = document.getElementById('quickKeypad');
+
+// حساب نسبة التصغير بدقة لاحتواء ورقة A4 (794px) بالكامل داخل عرض أي شاشة بدون قص أفقي أو عمودي
+function fitPreviewToScreen() {
+    if (reportWrapper.style.display !== 'block') return;
+    if (document.body.classList.contains('exporting-pdf')) return;
+
+    const screenW = window.innerWidth - 16;
+    const pageW = 794;
+    const scale = Math.min(1, screenW / pageW);
+
+    scaleContainer.style.transform = `scale(${scale})`;
+    const totalPages = outputContainer.querySelectorAll('.page').length;
+    const singlePageTotalH = 1122 + 16; // ارتفاع الصفحة + المسافة بين الصفحات
+    scaleContainer.style.height = (totalPages * singlePageTotalH * scale) + 'px';
+}
+
+window.addEventListener('resize', fitPreviewToScreen);
+
+function switchScreen(screenName) {
+    homeScreen.classList.remove('active');
+    examplesScreen.classList.remove('active');
+    editorScreen.classList.remove('active');
+    reportWrapper.style.display = 'none';
+    keypadEl.classList.remove('visible');
+
+    if (screenName === 'home') {
+        homeScreen.classList.add('active');
+        backBtn.style.display = 'none';
+        screenTitle.innerText = '⚙️ مولد حلول وظائف PLC';
+    } else if (screenName === 'examples') {
+        examplesScreen.classList.add('active');
+        backBtn.style.display = 'flex';
+        screenTitle.innerText = '📚 قائمة الأمثلة الجاهزة';
+    } else if (screenName === 'editor') {
+        editorScreen.classList.add('active');
+        backBtn.style.display = 'flex';
+        screenTitle.innerText = '📄 إعداد حل وظيفة PLC';
+    }
+}
+
+function goHome() {
+    switchScreen('home');
+}
+
+function openNewFile() {
+    eqInputEl.value = '';
+    switchScreen('editor');
+    setTimeout(() => eqInputEl.focus(), 100);
+}
+
+function openExamples() {
+    switchScreen('examples');
+}
+
+function loadExample(equation) {
+    eqInputEl.value = equation;
+    switchScreen('editor');
+}
+
+eqInputEl.addEventListener('focus', () => {
+    keypadEl.classList.add('visible');
+});
+
+eqInputEl.addEventListener('blur', () => {
+    setTimeout(() => {
+        if (document.activeElement !== eqInputEl) {
+            keypadEl.classList.remove('visible');
+        }
+    }, 150);
+});
+
+if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+        const offset = window.innerHeight - window.visualViewport.height;
+        keypadEl.style.bottom = (offset > 0 ? offset : 0) + 'px';
+    });
+}
+
+function insertToken(e, token) {
+    e.preventDefault();
+    let val = eqInputEl.value.trim();
+    eqInputEl.value = val ? (val + ' ' + token) : token;
+    eqInputEl.focus();
+}
+
+function deleteLastToken(e) {
+    e.preventDefault();
+    let parts = eqInputEl.value.trim().split(/\s+/);
+    parts.pop();
+    eqInputEl.value = parts.join(' ');
+    eqInputEl.focus();
+}
+
+function closeKeypad(e) {
+    e.preventDefault();
+    keypadEl.classList.remove('visible');
+    eqInputEl.blur();
+}
+
+// ===== أدوات رسم مشتركة =====
+function svgLine(x1, y1, x2, y2, w) {
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#000" stroke-width="${w}"/>`;
+}
+function svgPoly(pts, w) {
+    return `<polyline points="${pts.map(q => q[0] + ',' + q[1]).join(' ')}" fill="none" stroke="#000" stroke-width="${w}" stroke-linejoin="miter"/>`;
+}
+function svgRect(x, y, w, h, sw, fill) {
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill || '#fff'}" stroke="#000" stroke-width="${sw}"/>`;
+}
+function svgPolygon(pts, fill, sw) {
+    return `<polygon points="${pts.map(q => q[0] + ',' + q[1]).join(' ')}" fill="${fill}" stroke="#000" stroke-width="${sw}" stroke-linejoin="miter"/>`;
+}
+function svgText(x, y, s, size, opts) {
+    opts = opts || {};
+    const anchor = opts.anchor || 'middle';
+    const tl = opts.len ? ` textLength="${opts.len}" lengthAdjust="spacingAndGlyphs"` : '';
+    const st = opts.italic ? ' font-style="italic"' : '';
+    const fill = opts.fill || '#000';
+    return `<text x="${x}" y="${y}" font-family="Arial, Helvetica, sans-serif" font-size="${size}" text-anchor="${anchor}" fill="${fill}"${st}${tl}>${s}</text>`;
+}
+function svgArrowHead(tipX, tipY, dirX, dirY, len, halfW) {
+    const l = Math.hypot(dirX, dirY);
+    const ux = dirX / l, uy = dirY / l;
+    const bx = tipX - ux * len, by = tipY - uy * len;
+    const px = -uy, py = ux;
+    const f = v => Math.round(v * 100) / 100;
+    return svgPolygon([[f(tipX), f(tipY)], [f(bx + px * halfW), f(by + py * halfW)], [f(bx - px * halfW), f(by - py * halfW)]], '#000', 0.8);
+}
+
+// ===== المخطط الهوائي (مطابق للصورة المرجعية) =====
+// الإحداثيات مأخوذة مباشرة من الصورة المرجعية؛ الأسطوانة الأولى في الموضع x=225، والمسافة بين الأعمدة 183
+function pneumaticParts(cylinders, initPos, shiftX) {
+    const SP = 183;
+    const sw = 1.3;
+    const n = cylinders.length;
+    const p = [];
+
+    cylinders.forEach((c, i) => {
+        const dx = i * SP;
+        const ext = (initPos[c] === 2);
+        const sdx = ext ? 47 : 0;   // إزاحة المكبس في حالة الأسطوانة المتقدمة
+
+        // --- أسماء الحساسات + علامات الحساسات ---
+        p.push(svgText(243 + dx, 296, `${c}S1`, 13));
+        p.push(svgText(291 + dx, 296, `${c}S2`, 13));
+        p.push(svgLine(243.8 + dx, 309, 243.8 + dx, 314.5, sw));
+        p.push(svgLine(291 + dx, 309, 291 + dx, 314.5, sw));
+
+        // --- جسم الأسطوانة ---
+        p.push(svgPoly([[311 + dx, 333.2], [311 + dx, 320], [225.2 + dx, 320], [225.2 + dx, 355.8], [311 + dx, 355.8], [311 + dx, 342.3]], sw));
+        p.push(svgLine(234.5 + dx, 320, 234.5 + dx, 355.8, sw));                        // خط الغطاء الخلفي
+        p.push(svgRect(229.5 + dx, 329, 4.7, 16, 1.2));                                  // وسادة خلفية
+
+        // --- المكبس المتحرك (خط + وسادة أمامية + مغناطيس + ذراع) ---
+        p.push(svgLine(252.5 + dx + sdx, 320, 252.5 + dx + sdx, 355.8, sw));
+        p.push(svgRect(252.5 + dx + sdx, 328.8, 5.5, 16.5, 1.2));
+        const mx = 237.5 + dx + sdx;
+        p.push(svgPolygon([[mx, 327.5], [mx + 11, 327.5], [mx + 11, 331], [mx + 5.5, 331], [mx + 5.5, 344.5], [mx + 11, 344.5], [mx + 11, 348.5], [mx, 348.5]], '#000', 0.3));
+        p.push(svgRect(258 + dx + sdx, 333.2, 85, 9.1, 1.3));                            // ذراع المكبس
+
+        // --- سهم الوسادة القابلة للضبط (متقطع) ---
+        p.push(`<line x1="${234.5 + dx}" y1="361" x2="${250.5 + dx}" y2="311.5" stroke="#000" stroke-width="1.1" stroke-dasharray="3 2"/>`);
+        p.push(svgArrowHead(252.2 + dx, 308.2, 17.7, -53.3, 7, 2.6));
+
+        // --- الصمام 4/2 (ملف + نابض) ---
+        p.push(svgRect(213 + dx, 826.2, 27.8, 17.6, sw));                                // الملف
+        p.push(svgLine(222 + dx, 843.8, 230.5 + dx, 826.8, 1.1));
+        p.push(svgRect(240.8 + dx, 808.5, 36.6, 35.3, sw));                              // الخانة اليسرى
+        p.push(svgRect(277.4 + dx, 808.5, 36.6, 35.3, sw));                              // الخانة اليمنى
+        p.push(svgLine(250 + dx, 843.3, 250 + dx, 818, 1.2));
+        p.push(svgPolygon([[250 + dx, 810.5], [253.6 + dx, 820.5], [246.4 + dx, 820.5]], '#000', 0.6));
+        p.push(svgLine(268 + dx, 809, 268 + dx, 834, 1.2));
+        p.push(svgPolygon([[268 + dx, 842.5], [271.4 + dx, 832], [264.6 + dx, 832]], '#000', 0.6));
+        p.push(svgLine(286.5 + dx, 809, 305 + dx, 843.5, 1.1));                          // 4 → 3
+        p.push(svgArrowHead(305 + dx, 843.5, 18.5, 34.5, 12, 3.4));
+        p.push(svgLine(286.5 + dx, 843.5, 305 + dx, 809, 1.1));                          // 1 → 2
+        p.push(svgArrowHead(305 + dx, 809, 18.5, -34.5, 12, 3.4));
+        // النابض
+        p.push(svgPoly([[314 + dx, 835], [316.5 + dx, 826.5], [319.5 + dx, 843.5], [322.5 + dx, 826.5], [325.5 + dx, 843.5], [328.5 + dx, 826.5], [331.5 + dx, 843.5], [333.2 + dx, 836]], 1.1));
+        // العادم (3)
+        p.push(svgLine(305 + dx, 843.8, 305 + dx, 852.2, sw));
+        p.push(svgPolygon([[297 + dx, 852.2], [313 + dx, 852.2], [305 + dx, 865]], '#fff', 1.2));
+        // أرقام الفتحات واسم الملف
+        p.push(svgText(270 + dx, 797.5, '4', 13));
+        p.push(svgText(321.7 + dx, 797.5, '2', 13));
+        p.push(svgText(270 + dx, 862.5, '1', 13));
+        p.push(svgText(321.7 + dx, 862.5, '3', 13));
+        p.push(svgText(207 + dx, 837.8, `${c}Y1`, 13, { anchor: 'end' }));
+
+        // --- التمديدات بين الأسطوانة والصمام ---
+        const lp = 231.7 + dx, rp = 305 + dx, v4 = 286.5 + dx, v2 = 305 + dx;
+        if (!ext) {
+            p.push(svgPoly([[lp, 355.8], [lp, 428.75], [v4, 428.75], [v4, 808.5]], 1.2));
+            p.push(svgLine(rp, 355.8, v2, 808.5, 1.2));
+        } else {
+            // الأسطوانة متقدمة في الوضع الطبيعي: يتم تبديل وصلتي الفتحتين 2 و 4
+            p.push(svgPoly([[rp, 355.8], [rp, 428.75], [v4, 428.75], [v4, 808.5]], 1.2));
+            p.push(svgPoly([[lp, 355.8], [lp, 452], [v2, 452], [v2, 808.5]], 1.2));
+        }
+    });
+
+    // --- خط التغذية (Manifold) ---
+    const manY = 905.7;
+    const firstX = 286.5, lastX = 286.5 + (n - 1) * SP;
+    const midX = (firstX + lastX) / 2;
+    for (let i = 0; i < n; i++) {
+        const x = 286.5 + i * SP;
+        p.push(svgLine(x, 843.8, x, n === 1 ? 989 : manY, 1.2));
+    }
+    if (n > 1) {
+        p.push(svgLine(firstX, manY, lastX, manY, sw));
+        for (let i = 1; i < n - 1; i++) {
+            p.push(`<circle cx="${286.5 + i * SP}" cy="${manY}" r="4" fill="#000"/>`);
+        }
+        if (n % 2 === 0) p.push(`<circle cx="${midX}" cy="${manY}" r="4" fill="#000"/>`);
+        p.push(svgLine(midX, manY, midX, 989, 1.2));
+    }
+    p.push(svgPolygon([[midX, 989], [midX - 10.5, 1003], [midX + 10.5, 1003]], '#fff', 1.3));
+
+    return `<g transform="translate(${shiftX},0)">${p.join('')}</g>`;
+}
+
+function drawPneumaticDiagramSVG(cylinders, initPos) {
+    const n = cylinders.length;
+    const SP = 183;
+    const shift = (4 - n) * SP / 2;
+    const vbX = 170, vbY = 282, vbW = 740, vbH = 730;
+    const parts = pneumaticParts(cylinders, initPos, shift);
+    const scaleFactor = Math.min(680 / vbW, 860 / vbH);
+    const finalW = Math.round(vbW * scaleFactor);
+    const finalH = Math.round(vbH * scaleFactor);
+    return `<svg width="${finalW}" height="${finalH}" viewBox="${vbX} ${vbY} ${vbW} ${vbH}">${parts}</svg>`;
+}
+
+// ===== المخطط الكهربائي لوحدة PLC (مطابق للصورة المرجعية) =====
+function plcWiringParts(cylinders) {
+    const n = cylinders.length;
+    const sw = 1.5, swb = 2;
+    const p = [];
+    const SX = [166.5, 260, 353.5, 461.5, 562, 662.5, 763.5, 864];       // مراكز الحساسات
+    const WY = [407.5, 437.5, 467.5, 507.5, 547.5, 587.5, 627.5, 667.5]; // مستويات الأسلاك الأفقية
+    const railY = 167.5, gndY = 357.5;
+    const cw = 21.6, modX = 84;
+    const pinX = i => modX + cw * (i + 0.5);
+
+    const sensors = [];
+    cylinders.forEach(c => {
+        sensors.push({ label: `${c}S1`, s1: true });
+        sensors.push({ label: `${c}S2`, s1: false });
+    });
+    const m = sensors.length;
+    const inputs = 2 + m;
+    const outMods = inputs > 8 ? 2 : 1;
+    const lastX = SX[m - 1];
+
+    const dot = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="4.6" ry="6.4" fill="#000"/>`;
+    const circ = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="3.6" ry="6" fill="#fff" stroke="#000" stroke-width="1.5"/>`;
+
+    // --- القضبان ---
+    p.push(circ(30, railY));
+    p.push(svgLine(33.6, railY, lastX, railY, swb));
+    p.push(svgText(27, 151, '+24V', 14.5, { len: 22 }));
+    p.push(circ(30, gndY));
+    p.push(svgLine(33.6, gndY, lastX, gndY, swb));
+    p.push(svgText(30.5, 340, '0V', 14.5, { len: 14 }));
+
+    // --- أرقام الأسلاك العلوية ---
+    p.push(svgText(58.5, 148, '1', 15));
+    p.push(svgText(115.5, 148, '2', 15));
+    p.push(dot(59, railY));
+    p.push(dot(116.5, railY));
+
+    // --- زر Stop (NC) ---
+    p.push(svgLine(59, railY, 59, 262, sw));
+    p.push(svgLine(59, 279, 59, 417.5, sw));
+    p.push(svgLine(59, 417.5, pinX(0), 417.5, sw));
+    p.push(svgLine(pinX(0), 417.5, pinX(0), 747.5, sw));
+    p.push(svgLine(58, 279, 66.5, 263, 1.5));
+    p.push(svgLine(60.5, 263, 67.5, 263, 1.3));
+    p.push(svgLine(55.5, 271.5, 62.5, 271.5, 1.3));
+    p.push(svgText(30, 276.5, 'STOP', 14.5, { len: 25 }));
+    p.push(svgPoly([[49, 263], [44.5, 263], [44.5, 279.5], [49, 279.5]], 1.3));
+    p.push(svgLine(44.5, 271.3, 50.5, 271.3, 1.3));
+    p.push(svgText(70, 235.5 + 5.5, '1', 14, { anchor: 'middle' }));
+    p.push(svgText(70, 306 + 5.5, '2', 14, { anchor: 'middle' }));
+
+    // --- زر Start (NO) ---
+    p.push(svgLine(116.5, railY, 116.5, 262.5, sw));
+    p.push(svgLine(116.5, 279, 116.5, 747.5, sw));
+    p.push(svgLine(109, 262.5, 117, 279, 1.5));
+    p.push(svgText(81.5, 276.5, 'START', 14.5, { len: 29 }));
+    p.push(svgPoly([[102.5, 263], [98.5, 263], [98.5, 280], [102.5, 280]], 1.3));
+    p.push(svgLine(98.5, 271.3, 104.5, 271.3, 1.3));
+    p.push(svgText(128.5, 235.5 + 5.5, '3', 14));
+    p.push(svgText(128.5, 306 + 5.5, '4', 14));
+
+    // --- الحساسات ---
+    sensors.forEach((s, k) => {
+        const X = SX[k];
+        const isLast = (k === m - 1);
+        // أسلاك التغذية و 0V
+        p.push(svgLine(X, railY, X, 237.5, sw));
+        p.push(svgLine(X, 297.5, X, gndY, sw));
+        if (!isLast) {
+            p.push(dot(X, railY));
+            p.push(dot(X, gndY));
+            p.push(svgText(X, 148, String(3 + k), 15));
+        }
+        // صندوق الحساس
+        p.push(svgRect(X - 21.5, 237.5, 43, 60, swb));
+        // رمز الحساس (معين + خط)
+        p.push(svgPolygon([[X, 247.5], [X + 6.3, 255.6], [X, 263.8], [X - 6.3, 255.6]], '#fff', 1.2));
+        p.push(svgLine(X + 1.4, 250, X + 1.4, 261.5, 2.2));
+        p.push(svgLine(X - 1.6, 250.5, X - 1.6, 261, 1));
+        // نقطة التماس
+        p.push(svgLine(X - 16.5, 278, X - 4.5, 278, 1.4));
+        p.push(svgLine(X - 4.5, 277.5, X + 6, 269, 1.4));
+        p.push(svgLine(X + 3.5, 278, X + 16, 278, 1.4));
+        p.push(svgPolygon([[X - 14.5, 288.7], [X - 10.5, 284], [X - 1, 284], [X + 3, 288.7]], '#000', 1));
+        // رمز الخرج النبضي + سلك الخرج
+        p.push(svgPoly([[X + 24.3, 276.5], [X + 28, 276.5], [X + 28, 271], [X + 33, 271], [X + 33, 276.5], [X + 37.5, 276.5]], 1.2));
+        p.push(svgLine(X + 21.5, 267.9, X + 50.5, 267.9, sw));
+        // اسم الحساس
+        p.push(svgText(X - 34, 270.5, s.label, 14.5, { len: 18 }));
+        // سهم الحساس S1
+        if (s.s1) {
+            p.push(svgPolygon([[X - 28.2, 235.5], [X - 23.2, 242.5], [X - 24.8, 242.5], [X - 24.8, 258.5], [X - 31.6, 258.5], [X - 31.6, 242.5], [X - 33.2, 242.5]], '#fff', 1.2));
+        }
+        // السلك نحو دخل الـ PLC
+        const px = pinX(2 + k);
+        p.push(svgPoly([[X + 50.5, 267.9], [X + 50.5, WY[k]], [px, WY[k]], [px, 747.5]], sw));
+    });
+
+    // --- وحدة FluidSIM Out ---
+    const outW = cw * 8 * outMods;
+    p.push(svgRect(modX, 747.5, outW, 110, swb));
+    p.push(svgLine(modX, 777.5, modX + outW, 777.5, swb));
+    for (let j = 1; j < 8 * outMods; j++) p.push(svgLine(modX + cw * j, 747.5, modX + cw * j, 777.5, 1.5));
+    for (let i = 0; i < 8 * outMods; i++) {
+        p.push(svgText(pinX(i), 765.5, String(i % 8), 15));
+        if (i >= inputs) p.push(svgLine(pinX(i), 717, pinX(i), 747.5, sw));
+    }
+    for (let mi = 0; mi < outMods; mi++) {
+        const cx = modX + cw * 8 * mi + cw * 4;
+        if (mi === 1) p.push(svgLine(modX + cw * 8, 747.5, modX + cw * 8, 857.5, swb));
+        p.push(svgText(cx, 796.5, 'Auto', 14, { len: 21, italic: true }));
+        p.push(svgText(cx, 830, 'FluidSIM Out', 33, { len: 143 }));
+        p.push(svgText(cx, 848.3, 'Module 1 - Port 1', 14, { len: 92, fill: '#222' }));
+    }
+
+    // --- وحدة FluidSIM In ---
+    const inW = cw * 8;
+    p.push(svgRect(modX, 857.5, inW, 110, swb));
+    p.push(svgLine(modX, 937.5, modX + inW, 937.5, swb));
+    for (let j = 1; j < 8; j++) p.push(svgLine(modX + cw * j, 937.5, modX + cw * j, 967.5, 1.5));
+    for (let i = 0; i < 8; i++) {
+        p.push(svgText(pinX(i), 955.5, String(i), 15));
+        if (i >= n) p.push(svgLine(pinX(i), 967.5, pinX(i), 998, sw));
+    }
+    const icx = modX + inW / 2;
+    p.push(svgText(icx, 876.5, 'Auto', 14, { len: 21, italic: true }));
+    p.push(svgText(icx, 910, 'FluidSIM In', 33, { len: 122 }));
+    p.push(svgText(icx, 928, 'Module 1 - Port 1', 14, { len: 91, fill: '#222' }));
+
+    // --- ملفات الصمامات Y1 ---
+    const CX = i => 66.25 + 79.2 * i;
+    const LV = [1027.5, 1057, 1047.5, 1027.5];
+    const coilTop = 1071.25, coilBot = 1093, bY = 1137.5;
+    const lastCX = CX(n - 1);
+    p.push(circ(30, bY));
+    p.push(svgLine(33.6, bY, lastCX, bY, swb));
+    p.push(svgText(30.5, 1120, '0V', 14.5, { len: 14 }));
+    for (let i = 0; i < n; i++) {
+        const cx = CX(i);
+        const px = pinX(i);
+        p.push(svgPoly([[px, 967.5], [px, LV[i]], [cx, LV[i]], [cx, coilTop]], sw));
+        p.push(svgRect(cx - 15, coilTop, 30, coilBot - coilTop, 1.8));
+        p.push(svgLine(cx - 6, coilBot, cx + 10, coilTop, 1.4));
+        p.push(svgLine(cx, coilBot, cx, bY, sw));
+        if (i < n - 1) p.push(dot(cx, bY));
+        // رمز الصمام الصغير
+        p.push(svgLine(cx + 15, 1082, cx + 20, 1082, 1.4));
+        const vx = cx + 28.75;
+        p.push(svgLine(vx, 1062.5, vx, 1103, 1.3));
+        p.push(svgPolygon([[vx - 4, 1071.5], [vx + 4, 1071.5], [vx - 4, 1093], [vx + 4, 1093]], '#fff', 1.3));
+        p.push(svgText(cx - 28.25, 1083.5, `${cylinders[i]}Y1`, 14.5, { len: 19 }));
+    }
+    p.push(svgText(66.5, 1003, '10', 14, { len: 11 }));
+    if (n >= 2) p.push(svgText(145.5, 1003, '11', 14, { len: 11 }));
+
+    // حدود المحتوى لضبط المقاس
+    const x1 = Math.max(modX + outW, lastCX + 50, SX[m - 1] + 52, 400) + 20;
+    return { svg: p.join(''), x0: 8, y0: 128, x1: x1, y1: 1150 };
+}
+
+function drawPlcWiringSVG(cylinders) {
+    const r = plcWiringParts(cylinders);
+    const vbW = r.x1 - r.x0, vbH = r.y1 - r.y0;
+    const scaleFactor = Math.min(680 / vbW, 860 / vbH);
+    const finalW = Math.round(vbW * scaleFactor);
+    const finalH = Math.round(vbH * scaleFactor);
+    return `<svg width="${finalW}" height="${finalH}" viewBox="${r.x0} ${r.y0} ${vbW} ${vbH}">${r.svg}</svg>`;
+}
+
+// رسم شبكة Ladder بإحداثيات موحدة ومقياس مضبوط لعرض A4
+function drawLadderSVG(net) {
+    const strokeW = 1.6;
+    const wireY = 34;
+    const rowStepY = 44;
+    const nodeW = 58;
+    const wireGap = 15;
+    const startX = 10;
+
+    let curX = startX;
+    let svgParts = [];
+
+    const numCoils = net.coils.length;
+    const totalHeight = wireY + (numCoils - 1) * rowStepY + 20;
+
+    svgParts.push(`<line x1="${startX}" y1="6" x2="${startX}" y2="${totalHeight}" stroke="#000" stroke-width="${strokeW}" />`);
+
+    net.contacts.forEach(c => {
+        svgParts.push(`<line x1="${curX}" y1="${wireY}" x2="${curX + wireGap}" y2="${wireY}" stroke="#000" stroke-width="${strokeW}" />`);
+        curX += wireGap;
+
+        const centerX = curX + nodeW / 2;
+        const cLeft = centerX - 6;
+        const cRight = centerX + 6;
+
+        svgParts.push(`<text x="${centerX}" y="13" font-family="Courier New, monospace" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">${c.addr}</text>`);
+        svgParts.push(`<text x="${centerX}" y="25" font-family="Courier New, monospace" font-size="11" text-anchor="middle" fill="#000">"${c.sym}"</text>`);
+
+        svgParts.push(`<line x1="${curX}" y1="${wireY}" x2="${cLeft}" y2="${wireY}" stroke="#000" stroke-width="${strokeW}" />`);
+        svgParts.push(`<line x1="${cRight}" y1="${wireY}" x2="${curX + nodeW}" y2="${wireY}" stroke="#000" stroke-width="${strokeW}" />`);
+
+        svgParts.push(`<line x1="${cLeft}" y1="${wireY - 8}" x2="${cLeft}" y2="${wireY + 8}" stroke="#000" stroke-width="${strokeW}" />`);
+        svgParts.push(`<line x1="${cRight}" y1="${wireY - 8}" x2="${cRight}" y2="${wireY + 8}" stroke="#000" stroke-width="${strokeW}" />`);
+
+        if (c.type === 'NC') {
+            svgParts.push(`<line x1="${cLeft - 3}" y1="${wireY + 8}" x2="${cRight + 3}" y2="${wireY - 8}" stroke="#000" stroke-width="${strokeW}" />`);
+        }
+
+        curX += nodeW;
+    });
+
+    svgParts.push(`<line x1="${curX}" y1="${wireY}" x2="${curX + wireGap}" y2="${wireY}" stroke="#000" stroke-width="${strokeW}" />`);
+    curX += wireGap;
+
+    if (numCoils > 1) {
+        const lastCoilY = wireY + (numCoils - 1) * rowStepY;
+        svgParts.push(`<line x1="${curX}" y1="${wireY}" x2="${curX}" y2="${lastCoilY}" stroke="#000" stroke-width="${strokeW}" />`);
+    }
+
+    net.coils.forEach((coil, idx) => {
+        const cy = wireY + idx * rowStepY;
+        let coilStartX = curX;
+
+        if (numCoils > 1) {
+            svgParts.push(`<line x1="${coilStartX}" y1="${cy}" x2="${coilStartX + 12}" y2="${cy}" stroke="#000" stroke-width="${strokeW}" />`);
+            coilStartX += 12;
+        }
+
+        const centerX = coilStartX + nodeW / 2;
+        const arcLeft = centerX - 10;
+        const arcRight = centerX + 10;
+
+        svgParts.push(`<text x="${centerX}" y="${cy - 21}" font-family="Courier New, monospace" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">${coil.addr}</text>`);
+        svgParts.push(`<text x="${centerX}" y="${cy - 9}" font-family="Courier New, monospace" font-size="11" text-anchor="middle" fill="#000">"${coil.sym}"</text>`);
+
+        svgParts.push(`<line x1="${coilStartX}" y1="${cy}" x2="${arcLeft}" y2="${cy}" stroke="#000" stroke-width="${strokeW}" />`);
+
+        svgParts.push(`<path d="M ${arcLeft + 3} ${cy - 8} Q ${arcLeft - 3} ${cy} ${arcLeft + 3} ${cy + 8}" fill="none" stroke="#000" stroke-width="${strokeW}" />`);
+        svgParts.push(`<path d="M ${arcRight - 3} ${cy - 8} Q ${arcRight + 3} ${cy} ${arcRight - 3} ${cy + 8}" fill="none" stroke="#000" stroke-width="${strokeW}" />`);
+        svgParts.push(`<text x="${centerX}" y="${cy + 4}" font-family="Courier New, monospace" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">${coil.op}</text>`);
+
+        const endX = coilStartX + nodeW + 8;
+        svgParts.push(`<line x1="${arcRight}" y1="${cy}" x2="${endX}" y2="${cy}" stroke="#000" stroke-width="${strokeW}" />`);
+        svgParts.push(`<line x1="${endX}" y1="${cy - 7}" x2="${endX}" y2="${cy + 7}" stroke="#000" stroke-width="${strokeW}" />`);
+    });
+
+    const totalWidth = curX + (numCoils > 1 ? 12 : 0) + nodeW + 18;
+    const maxPageInnerW = 680;
+    const renderW = Math.min(totalWidth, maxPageInnerW);
+    const renderH = Math.round(totalHeight * (renderW / totalWidth));
+
+    return {
+        html: `<svg class="ladder-svg" width="${renderW}" height="${renderH}" viewBox="0 0 ${totalWidth} ${totalHeight}">${svgParts.join('')}</svg>`,
+        height: renderH
+    };
+}
+
+function buildSolution() {
+    const eqText = document.getElementById('eqInput').value.trim().toUpperCase();
+    const uniText = document.getElementById('uniInput').value;
+    const studentText = document.getElementById('studentInput').value;
+    const docText = document.getElementById('docInput').value;
+    const dateText = document.getElementById('dateInput').value;
+
+    const regex = /([+-])\s*C(\d+)/g;
+    let match;
+    const steps = [];
+    const cylSet = new Set();
+
+    while ((match = regex.exec(eqText)) !== null) {
+        steps.push({ dir: match[1], cyl: parseInt(match[2]), text: `${match[1]}C${match[2]}` });
+        cylSet.add(parseInt(match[2]));
+    }
+
+    if (steps.length === 0) {
+        alert("الرجاء إدخال معادلة صحيحة أولاً (مثال: +C1 -C1 +C2 -C2)");
+        eqInputEl.focus();
+        return false;
+    }
+
+    const cylinders = Array.from(cylSet).sort((a, b) => a - b);
+
+    const initPos = {};
+    cylinders.forEach(c => {
+        const first = steps.find(s => s.cyl === c);
+        initPos[c] = (first.dir === '+') ? 1 : 2;
+    });
+
+    const symbols = [
+        { sym: 'stop', addr: 'I0.0', di: 1, do: '-' },
+        { sym: 'Start', addr: 'I0.1', di: 1, do: '-' }
+    ];
+
+    let iByte = 0, iBit = 2;
+    const sensorMap = {};
+    cylinders.forEach(c => {
+        [`${c}s1`, `${c}s2`].forEach(s => {
+            if (iBit > 7) { iBit = 0; iByte++; }
+            const addr = `I${iByte}.${iBit++}`;
+            sensorMap[s] = addr;
+            symbols.push({ sym: s, addr: addr, di: 1, do: '-' });
+        });
+    });
+
+    const valveMap = {};
+    cylinders.forEach((c, idx) => {
+        const v = `${c}y1`;
+        const addr = `Q0.${idx}`;
+        valveMap[v] = addr;
+        symbols.push({ sym: v, addr: addr, di: '-', do: 1 });
+    });
+
+    symbols.push({ sym: 'R1', addr: 'M0.0', di: '', do: '' });
+
+    const totalDI = symbols.filter(x => x.di === 1).length;
+    const totalDO = symbols.filter(x => x.do === 1).length;
+
+    let simPos = { ...initPos };
+    const stepData = steps.map((step, idx) => {
+        const stateSnapshot = { ...simPos };
+        const signature = cylinders.map(c => `${c}:${stateSnapshot[c]}`).join(',');
+        simPos[step.cyl] = (step.dir === '+') ? 2 : 1;
+        return { ...step, idx, stateSnapshot, signature };
+    });
+
+    const sigCounts = {};
+    stepData.forEach(sd => {
+        sigCounts[sd.signature] = (sigCounts[sd.signature] || 0) + 1;
+    });
+
+    const hasAnyDuplicate = Object.values(sigCounts).some(count => count > 1);
+
+    let networks = [];
+
+    networks.push({
+        num: 1,
+        contacts: [{ addr: 'I0.1', sym: 'start', type: 'NO' }],
+        coils: [{ addr: 'M0.0', sym: 'R1', op: 'S' }]
+    });
+
+    networks.push({
+        num: 2,
+        contacts: [{ addr: 'I0.0', sym: 'stop', type: 'NO' }],
+        coils: [{ addr: 'M0.0', sym: 'R1', op: 'R' }]
+    });
+
+    let builtSteps = stepData.map((sd, idx) => {
+        const c = sd.cyl;
+        const vName = `${c}y1`;
+        const vAddr = valveMap[vName];
+        const isLeavingInit = (sd.dir === '+' && initPos[c] === 1) || (sd.dir === '-' && initPos[c] === 2);
+        const coilOp = isLeavingInit ? 'S' : 'R';
+
+        let contacts = [];
+        if (idx === 0) {
+            contacts.push({ addr: 'M0.0', sym: 'R1', type: 'NO' });
+        }
+
+        cylinders.forEach(cylNum => {
+            const sName = `${cylNum}s${sd.stateSnapshot[cylNum]}`;
+            contacts.push({ addr: sensorMap[sName], sym: sName, type: 'NO' });
+        });
+
+        return {
+            ...sd,
+            contacts: contacts,
+            coils: [{ addr: vAddr, sym: vName, op: coilOp }],
+            isDuplicate: sigCounts[sd.signature] > 1
+        };
+    });
+
+    if (hasAnyDuplicate) {
+        const groupsBySig = {};
+        builtSteps.forEach((bs, idx) => {
+            if (bs.isDuplicate) {
+                if (!groupsBySig[bs.signature]) groupsBySig[bs.signature] = [];
+                groupsBySig[bs.signature].push(idx);
+            }
+        });
+
+        let nextMemBit = 1;
+
+        Object.values(groupsBySig).forEach(indices => {
+            const groupMems = [];
+            for (let m = 0; m < indices.length - 1; m++) {
+                groupMems.push({
+                    bit: nextMemBit,
+                    addr: `M0.${nextMemBit}`,
+                    sym: `R${nextMemBit + 1}`
+                });
+                nextMemBit++;
+            }
+
+            const firstIdx = indices[0];
+            builtSteps[firstIdx].contacts.push({
+                addr: groupMems[0].addr,
+                sym: groupMems[0].sym,
+                type: 'NC'
+            });
+
+            for (let k = 1; k < indices.length; k++) {
+                const targetIdx = indices[k];
+                const triggerIdx = targetIdx - 1;
+                const mem = groupMems[k - 1];
+
+                builtSteps[triggerIdx].coils.push({
+                    addr: mem.addr,
+                    sym: mem.sym,
+                    op: 'S'
+                });
+
+                builtSteps[targetIdx].contacts.push({
+                    addr: mem.addr,
+                    sym: mem.sym,
+                    type: 'NO'
+                });
+
+                if (k > 1) {
+                    const prevMem = groupMems[k - 2];
+                    builtSteps[triggerIdx].coils.push({
+                        addr: prevMem.addr,
+                        sym: prevMem.sym,
+                        op: 'R'
+                    });
+                }
+            }
+
+            const lastProgramIdx = builtSteps.length - 1;
+            const lastMem = groupMems[groupMems.length - 1];
+            builtSteps[lastProgramIdx].coils.push({
+                addr: lastMem.addr,
+                sym: lastMem.sym,
+                op: 'R'
+            });
+            if (groupMems.length > 1) {
+                builtSteps[lastProgramIdx].coils.push({
+                    addr: groupMems[0].addr,
+                    sym: groupMems[0].sym,
+                    op: 'R'
+                });
+            }
+        });
+    }
+
+    builtSteps.forEach((bs, idx) => {
+        networks.push({
+            num: idx + 3,
+            contacts: bs.contacts,
+            coils: bs.coils
+        });
+    });
+
+    const tableRowsHTML = symbols.map((row, idx) => `
+        <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${row.sym}</strong></td>
+            <td>${row.addr}</td>
+            <td>${row.sym}</td>
+            <td>${row.di}</td>
+            <td>${row.do}</td>
+        </tr>
+    `).join('');
+
+    // حساب ارتفاع كل شبكة وتوزيعها بدقة تامة داخل صفحات A4 (الارتفاع الداخلي المتاح 980px)
+    const ladderPages = [];
+    let currentBatch = [];
+    let currentUsedH = 75;
+    const maxSafePageH = 950;
+
+    networks.forEach(net => {
+        const rendered = drawLadderSVG(net);
+        const blockH = rendered.height + 30;
+        if (currentBatch.length > 0 && (currentUsedH + blockH > maxSafePageH)) {
+            ladderPages.push(currentBatch);
+            currentBatch = [{ net, svgHTML: rendered.html }];
+            currentUsedH = 20 + blockH;
+        } else {
+            currentBatch.push({ net, svgHTML: rendered.html });
+            currentUsedH += blockH;
+        }
+    });
+    if (currentBatch.length > 0) {
+        ladderPages.push(currentBatch);
+    }
+
+    let ladderPagesHTML = ladderPages.map((batch, pIdx) => {
+        const pageNum = 5 + pIdx;
+        const isLast = (pIdx === ladderPages.length - 1);
+        const headingHTML = (pIdx === 0)
+            ? `<div class="page-heading">البرنامج بلغة Ladder</div><div class="ob-header">OB1 : "Main Program Sweep (Cycle)"</div>`
+            : ``;
+
+        const netsHTML = batch.map(item => `
+            <div class="network-block">
+                <div class="net-title">Network ${item.net.num} : Title:</div>
+                ${item.svgHTML}
+            </div>
+        `).join('');
+
+        return `
+            <div class="page ${!isLast ? 'page-break' : ''}">
+                ${headingHTML}
+                <div class="step7-container">
+                    ${netsHTML}
+                </div>
+                <div class="page-footer-num">${pageNum}</div>
+            </div>
+        `;
+    }).join('');
+
+    outputContainer.innerHTML = `
+        <div class="page cover-page page-break">
+            <div class="uni-header">
+                ${uniText.replace(/-/g, '<br>')}
+                <div style="margin-top: 10px; color: #000;">حلقة بحث بعنوان :</div>
+            </div>
+            <div>
+                <div class="main-title">حل وظيفة plc ذات المعادلة</div>
+                <div class="eq-box">${steps.map(s => s.text).join(' ')}</div>
+            </div>
+            <div class="student-info">
+                <div>إعداد الطالب : <span class="st-name">${studentText}</span></div>
+                <div>بإشراف الدكتور : ${docText}</div>
+                <div class="date-box">${dateText}</div>
+            </div>
+            <div class="page-footer-num">1</div>
+        </div>
+
+        <div class="page page-break">
+            <div class="page-heading">المخطط الهوائي</div>
+            <div class="diagram-wrapper">
+                ${drawPneumaticDiagramSVG(cylinders, initPos)}
+            </div>
+            <div class="page-footer-num">2</div>
+        </div>
+
+        <div class="page page-break">
+            <div class="page-heading">المخطط الكهربائي PLC</div>
+            <div class="diagram-wrapper">
+                ${drawPlcWiringSVG(cylinders)}
+            </div>
+            <div class="page-footer-num">3</div>
+        </div>
+
+        <div class="page page-break">
+            <div class="page-heading">تعريف المداخل والمخارج</div>
+            <div class="table-wrapper">
+                <table class="io-table">
+                    <thead>
+                        <tr>
+                            <th colspan="3">تعريف المداخل والمخارج</th>
+                            <th colspan="3">عدد المداخل والمخارج</th>
+                        </tr>
+                        <tr>
+                            <th>#</th>
+                            <th>symbol</th>
+                            <th>address</th>
+                            <th>symbol</th>
+                            <th>DI</th>
+                            <th>DO</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${tableRowsHTML}
+                        <tr class="total-row">
+                            <td colspan="4"></td>
+                            <td>${totalDI}</td>
+                            <td>${totalDO}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="page-footer-num">4</div>
+        </div>
+
+        ${ladderPagesHTML}
+    `;
+    return true;
+}
+
+function openPreviewModal() {
+    if (buildSolution()) {
+        reportWrapper.style.display = 'block';
+        reportWrapper.scrollTop = 0;
+        fitPreviewToScreen();
+    }
+}
+
+function closePreviewModal() {
+    reportWrapper.style.display = 'none';
+}
+
+function generateAndDownloadPDF() {
+    if (!buildSolution()) return;
+
+    const btn = document.getElementById('downloadPdfBtn');
+    const eqClean = document.getElementById('eqInput').value.trim().replace(/\s+/g, '');
+
+    if (typeof html2pdf === 'undefined') {
+        alert("يرجى التأكد من اتصالك بالإنترنت لتحميل مكتبة إنشاء ملفات PDF.");
+        return;
+    }
+
+    const wasHidden = (reportWrapper.style.display !== 'block');
+    reportWrapper.style.display = 'block';
+
+    btn.disabled = true;
+    btn.innerText = "جاري تجهيز وتنزيل ملف PDF...";
+    document.body.classList.add('exporting-pdf');
+    scaleContainer.style.transform = 'none';
+    scaleContainer.style.height = 'auto';
+
+    const opt = {
+        margin:       0,
+        filename:     `PLC_Solution_${eqClean || 'Report'}.pdf`,
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true, letterRendering: true, scrollY: 0, width: 794 },
+        jsPDF:        { unit: 'px', format: [794, 1122], orientation: 'portrait' },
+        pagebreak:    { mode: ['css', 'legacy'] }
+    };
+
+    html2pdf().set(opt).from(outputContainer).save().then(() => {
+        document.body.classList.remove('exporting-pdf');
+        if (wasHidden) {
+            reportWrapper.style.display = 'none';
+        } else {
+            fitPreviewToScreen();
+        }
+        btn.disabled = false;
+        btn.innerText = "🖨️ طباعة / حفظ الملف كـ PDF";
+    }).catch(err => {
+        console.error(err);
+        document.body.classList.remove('exporting-pdf');
+        if (wasHidden) {
+            reportWrapper.style.display = 'none';
+        } else {
+            fitPreviewToScreen();
+        }
+        btn.disabled = false;
+        btn.innerText = "🖨️ طباعة / حفظ الملف كـ PDF";
+        alert("حدث خطأ أثناء تصدير الملف.");
+    });
+}
+</script>
+
+</body>
+</html>

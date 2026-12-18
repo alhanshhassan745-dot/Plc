@@ -1,0 +1,6 @@
+{
+  "name": "PLC Solver",
+  "description": "تطبيق حل وظائف PLC الهوائية ومعاينة وتصدير A4 مع نظام التفعيل الثابت للجهاز ولوحة تحكم الإدارة",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

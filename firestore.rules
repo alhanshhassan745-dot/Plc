@@ -1,0 +1,197 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helper Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDeviceCode(code) {
+      return code is string && code.matches('^[0-9]{9}$');
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (
+          request.auth.token.email_verified == true &&
+          request.auth.token.email == 'alhanshhassan745@gmail.com'
+        ) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Validation Helpers ---
+    function isValidAppConfig(data) {
+      return data.openForAll is bool &&
+             data.adminWhatsApp is string && data.adminWhatsApp.size() >= 5 && data.adminWhatsApp.size() <= 30 &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPlanType(plan) {
+      return plan in ['NONE', 'ONE_MONTH', 'SIX_MONTHS', 'ONE_YEAR', 'PERMANENT'];
+    }
+
+    function isValidDevice(data) {
+      return isValidDeviceCode(data.deviceCode) &&
+             data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+             data.ownerEmail is string && data.ownerEmail.size() <= 200 &&
+             data.ownerName is string && data.ownerName.size() <= 150 &&
+             data.deviceModel is string && data.deviceModel.size() >= 1 && data.deviceModel.size() <= 150 &&
+             data.activated is bool &&
+             isValidPlanType(data.planType) &&
+             data.activationCode is string && data.activationCode.size() <= 64 &&
+             (!('expiresAt' in data) || data.expiresAt == null || data.expiresAt is timestamp) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSubmission(data) {
+      return isValidDeviceCode(data.deviceCode) &&
+             data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+             data.equation is string && data.equation.size() >= 1 && data.equation.size() <= 300 &&
+             data.university is string && data.university.size() <= 250 &&
+             data.studentName is string && data.studentName.size() <= 150 &&
+             data.supervisorName is string && data.supervisorName.size() <= 150 &&
+             data.reportDate is string && data.reportDate.size() <= 50 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    // --- Collection: admins ---
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // --- Collection: app_config ---
+    match /app_config/{configId} {
+      allow get: if isSignedIn() && configId == 'global';
+      allow list: if false;
+
+      allow create: if isAdmin() &&
+                       configId == 'global' &&
+                       isValidAppConfig(incoming()) &&
+                       incoming().keys().hasAll(['openForAll', 'adminWhatsApp', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['openForAll', 'adminWhatsApp', 'updatedAt']);
+
+      allow update: if isAdmin() &&
+                       configId == 'global' &&
+                       isValidAppConfig(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['openForAll', 'adminWhatsApp', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // --- Collection: devices ---
+    match /devices/{deviceCode} {
+      allow get: if isSignedIn() &&
+                    isValidDeviceCode(deviceCode) &&
+                    (resource == null || existing().ownerUid == request.auth.uid || isAdmin());
+
+      allow list: if isSignedIn() && (isAdmin() || existing().ownerUid == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+                       isValidDeviceCode(deviceCode) &&
+                       isValidDevice(incoming()) &&
+                       incoming().deviceCode == deviceCode &&
+                       incoming().ownerUid == request.auth.uid &&
+                       incoming().activated == false &&
+                       incoming().planType == 'NONE' &&
+                       incoming().activationCode == '' &&
+                       !('expiresAt' in incoming()) &&
+                       incoming().keys().hasAll([
+                         'deviceCode', 'ownerUid', 'ownerEmail', 'ownerName',
+                         'deviceModel', 'activated', 'planType', 'activationCode',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'deviceCode', 'ownerUid', 'ownerEmail', 'ownerName',
+                         'deviceModel', 'activated', 'planType', 'activationCode',
+                         'expiresAt', 'createdAt', 'updatedAt'
+                       ]);
+
+      allow update: if isSignedIn() &&
+                       isValidDeviceCode(deviceCode) &&
+                       isValidDevice(incoming()) &&
+                       incoming().deviceCode == existing().deviceCode &&
+                       incoming().ownerUid == existing().ownerUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         (
+                           isAdmin() &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'activated', 'planType', 'activationCode', 'expiresAt', 'updatedAt'
+                           ])
+                         ) ||
+                         (
+                           existing().ownerUid == request.auth.uid &&
+                           incoming().activated == existing().activated &&
+                           incoming().planType == existing().planType &&
+                           incoming().activationCode == existing().activationCode &&
+                           (
+                             (!('expiresAt' in existing()) && !('expiresAt' in incoming())) ||
+                             (('expiresAt' in existing()) && ('expiresAt' in incoming()) && incoming().expiresAt == existing().expiresAt)
+                           ) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'ownerEmail', 'ownerName', 'deviceModel', 'updatedAt'
+                           ])
+                         )
+                       );
+
+      allow delete: if isAdmin() && isValidDeviceCode(deviceCode);
+
+      // --- Subcollection: submissions (customer PLC data) ---
+      match /submissions/{submissionId} {
+        allow get: if isSignedIn() &&
+                      isValidDeviceCode(deviceCode) &&
+                      isValidId(submissionId) &&
+                      (isAdmin() || existing().ownerUid == request.auth.uid);
+
+        allow list: if isSignedIn() &&
+                       isValidDeviceCode(deviceCode) &&
+                       (isAdmin() || existing().ownerUid == request.auth.uid);
+
+        allow create: if isSignedIn() &&
+                         isValidDeviceCode(deviceCode) &&
+                         isValidId(submissionId) &&
+                         isValidSubmission(incoming()) &&
+                         incoming().deviceCode == deviceCode &&
+                         incoming().ownerUid == request.auth.uid &&
+                         exists(/databases/$(database)/documents/devices/$(deviceCode)) &&
+                         get(/databases/$(database)/documents/devices/$(deviceCode)).data.ownerUid == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'deviceCode', 'ownerUid', 'equation', 'university',
+                           'studentName', 'supervisorName', 'reportDate', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'deviceCode', 'ownerUid', 'equation', 'university',
+                           'studentName', 'supervisorName', 'reportDate', 'createdAt'
+                         ]);
+
+        allow update: if false;
+
+        allow delete: if isSignedIn() &&
+                         isValidDeviceCode(deviceCode) &&
+                         isValidId(submissionId) &&
+                         (isAdmin() || existing().ownerUid == request.auth.uid);
+      }
+    }
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "entities": {
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Global application settings controlled exclusively by the administrator.",
+      "type": "object",
+      "properties": {
+        "openForAll": {
+          "type": "boolean",
+          "description": "When true, the PLC Solver is unlocked for all authenticated users without requiring device activation."
+        },
+        "adminWhatsApp": {
+          "type": "string",
+          "description": "Administrator WhatsApp number for activation requests."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["openForAll", "adminWhatsApp", "updatedAt"]
+    },
+    "DeviceCustomer": {
+      "title": "DeviceCustomer",
+      "description": "Represents a user device identified by its deterministic 9-digit hardware device code.",
+      "type": "object",
+      "properties": {
+        "deviceCode": {
+          "type": "string",
+          "description": "Deterministic 9-digit hardware/device identifier."
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the device owner."
+        },
+        "ownerEmail": {
+          "type": "string",
+          "description": "Email address of the device owner."
+        },
+        "ownerName": {
+          "type": "string",
+          "description": "Display name of the device owner."
+        },
+        "deviceModel": {
+          "type": "string",
+          "description": "Manufacturer and model of the device."
+        },
+        "activated": {
+          "type": "boolean",
+          "description": "Whether this device is currently activated."
+        },
+        "planType": {
+          "type": "string",
+          "enum": ["NONE", "ONE_MONTH", "SIX_MONTHS", "ONE_YEAR", "PERMANENT"],
+          "description": "Activation duration plan granted by the admin."
+        },
+        "activationCode": {
+          "type": "string",
+          "description": "Activation code issued by the admin and bound exclusively to this deviceCode."
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional expiration timestamp for timed plans."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when device was first registered."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "deviceCode",
+        "ownerUid",
+        "ownerEmail",
+        "ownerName",
+        "deviceModel",
+        "activated",
+        "planType",
+        "activationCode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserSubmission": {
+      "title": "UserSubmission",
+      "description": "A PLC equation and report metadata entry added by a customer on their device.",
+      "type": "object",
+      "properties": {
+        "deviceCode": {
+          "type": "string",
+          "description": "9-digit device code of the customer."
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the customer."
+        },
+        "equation": {
+          "type": "string",
+          "description": "PLC pneumatic motion equation entered by the customer."
+        },
+        "university": {
+          "type": "string",
+          "description": "University/Faculty/Department text."
+        },
+        "studentName": {
+          "type": "string",
+          "description": "Student name."
+        },
+        "supervisorName": {
+          "type": "string",
+          "description": "Supervisor/Doctor name."
+        },
+        "reportDate": {
+          "type": "string",
+          "description": "Report date string."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of submission."
+        }
+      },
+      "required": [
+        "deviceCode",
+        "ownerUid",
+        "equation",
+        "university",
+        "studentName",
+        "supervisorName",
+        "reportDate",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "Global application settings document (document ID: 'global')."
+    },
+    "/devices/{deviceCode}": {
+      "schema": { "$ref": "#/entities/DeviceCustomer" },
+      "description": "Registered customer devices keyed by deterministic 9-digit deviceCode."
+    },
+    "/devices/{deviceCode}/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/UserSubmission" },
+      "description": "PLC equations and report entries added by each customer device."
+    }
+  }
+}
